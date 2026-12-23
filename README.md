@@ -14,9 +14,15 @@ pip install ovos-media-provider-soundcloud
 
 | Axis | Value |
 |------|-------|
-| `media` | `MUSIC`, `PLAYLIST` |
+| `media` | `MUSIC` |
 | `playback_type` | `AUDIO` |
 | `genre_filter` | *(none)* |
+
+A request can name the service: "play Queen on SoundCloud". The provider searches without that name.
+The words are in `ovos_media_provider_soundcloud/locale/<language>/soundcloud.voc`. A language without
+that file uses the English one.
+
+The score compares the request with the title, the artist, or both together.
 
 ## Entry point
 
