@@ -43,8 +43,6 @@ def sent(title, lang):
     ("da-DK", "queen på soundcloud", "queen"),
     ("pl-PL", "queen na soundcloud", "queen"),
     ("ru-RU", "queen на soundcloud", "queen"),
-    ("eu-ES", "queen soundcloud", "queen"),
-    ("en-US", "soundcloud queen", "queen"),
     ("en-US", "soundcloud", None),
     ("en-US", "queen", "queen"),
     ("en-US", "queen on sound cloud", "queen"),
@@ -108,3 +106,16 @@ def test_it_searches_one_time_when_a_result_fits():
     asked = []
     search("queen on soundcloud", found=[release("A Winter's Tale", "Queen")], asked=asked)
     assert asked == ["queen"]
+
+
+@pytest.mark.parametrize("title,best", [
+    ("soundcloud sessions", "Soundcloud Sessions"),
+    ("sessions on soundcloud", "Sessions"),
+    ("sessions", "Sessions"),
+    ("soundcloud thriller", "Thriller"),
+])
+def test_a_title_can_contain_the_name_of_the_service(title, best):
+    found = [release("Sessions", "Sia"), release("Soundcloud Sessions", "Oasis"),
+             release("Thriller", "Michael Jackson")]
+    results = search(title, found=found)
+    assert max(results, key=lambda r: r.match_confidence).work.title == best
