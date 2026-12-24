@@ -21,8 +21,10 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
 ]
 dependencies = [
-    "mediavocab>=1.0.0",
+    "mediavocab>=1.1.0",
     "ovos-plugin-manager>=2.8.0a1",
+    "ovos-spec-tools>=0.4.0a1",
+    "ovos-utils>=0.2.1",
     "nuvem_de_som>=0.3.0a0",
 ]
 
@@ -38,6 +40,9 @@ soundcloud = "ovos_media_provider_soundcloud:SoundcloudMediaProvider"
 
 [tool.setuptools]
 packages = ["ovos_media_provider_soundcloud"]
+
+[tool.setuptools.package-data]
+ovos_media_provider_soundcloud = ["locale/*/*.voc"]
 
 [tool.setuptools.dynamic]
 version = { attr = "ovos_media_provider_soundcloud.version.__version__" }

@@ -11,15 +11,31 @@ tracks), so this provider is a thin routing/filtering shim over the public
 search API: artist/user hits (:class:`mediavocab.Entity`) are dropped because a
 MediaProvider returns playables, not identities.
 """
-from typing import ClassVar, List, Optional, Set
+from os.path import dirname, join
+from typing import ClassVar, Dict, List, Optional, Set
 
+from ovos_spec_tools.resources import LocaleResources
 from ovos_utils.log import LOG
 
-from mediavocab import Entity, Release, Signals
+from mediavocab import Entity, MediaType, Release, Signals
+from mediavocab.text import fuzzy_ratio, token_sort_ratio
 
 from ovos_plugin_manager.templates.media_provider import MediaProvider
 
 from ovos_media_provider_soundcloud.version import __version__  # noqa: F401
+
+
+# the pipeline drops a result below this one
+MIN_CONFIDENCE = 0.5
+
+
+def _confidence(query: str, title: str, artist: str) -> float:
+    """How well ``query`` matches a title, an artist, or both together, 0.0-1.0.
+
+    A title or an artist alone gets 0.9 at most: many songs have the name of something else.
+    """
+    alone = max(fuzzy_ratio(query, title), token_sort_ratio(query, title), fuzzy_ratio(query, artist))
+    return max(0.9 * alone, token_sort_ratio(query, f"{title} {artist}") if artist else 0.0)
 
 
 class SoundcloudMediaProvider(MediaProvider):
@@ -27,10 +43,30 @@ class SoundcloudMediaProvider(MediaProvider):
 
     name: ClassVar[str] = "soundcloud"
 
+    # the pipeline ranks a provider that declares no type last
+    SERVED_MEDIA: ClassVar[Set[MediaType]] = {MediaType.MUSIC}
+
     def __init__(self, config: Optional[dict] = None):
         super().__init__(config)
+        self._locale = LocaleResources(join(dirname(__file__), "locale"))
         # max results per search, overridable via plugin config
         self.max_results: int = int(self.config.get("max_results", 10))
+
+    def _queries(self, title: str, lang: str) -> List[str]:
+        """The texts to compare with a result: "queen on soundcloud" gives ["queen"].
+
+        Without a preposition the name can be a part of the title, so "soundcloud sessions"
+        gives itself and "sessions". Nothing for the name alone.
+        """
+        # a language without the file uses the English one: it is a brand name
+        voc_lang = lang if self._locale.voc_list("soundcloud", lang) else "en-US"
+        title = " ".join(title.split())
+        short = " ".join(self._locale.remove_voc(title, "soundcloud", voc_lang).split())
+        with_preposition = tuple(f" {s}" for s in self._locale.voc_list("soundcloud", voc_lang)
+                                 if s != "soundcloud")
+        if not short or title.lower().endswith(with_preposition):
+            return [short] if short else []
+        return list(dict.fromkeys((title, short)))
 
     def search(self, signals: Signals, lang: str = "en-us", *,
                supported_playback_types: Optional[Set[str]] = None,
@@ -43,25 +79,40 @@ class SoundcloudMediaProvider(MediaProvider):
         Tracks and sets are returned as ``Release`` by ``nuvem_de_som``;
         artist/user identity hits (:class:`mediavocab.Entity`) are dropped — a
         MediaProvider returns playables, not identities.
+
+        When no result fits, the search runs again with the name of the service in it:
+        for some names SoundCloud finds the track only then.
         """
-        title = (signals.title or "").strip()
         artist = (signals.artist or "").strip()
-        query = " ".join(p for p in (artist, title) if p).strip()
-        if not query:
+        full = f"{artist} {signals.title or ''}".strip()
+        queries = self._queries(signals.title or "", lang)
+        if artist:
+            queries = [f"{artist} {q}".strip() for q in queries or [""]]
+        if not queries:
             return []
 
         from nuvem_de_som import SoundCloud
 
-        results: List[Release] = []
+        found: Dict[str, Release] = {}
         try:
             sc = SoundCloud()
-            for item in sc.search(query, limit=self.max_results):
-                if isinstance(item, Release):
-                    results.append(item)
-                elif isinstance(item, Entity):
-                    # artist/user identity hits are not playable
-                    continue
+            for text in dict.fromkeys((*queries, full)):
+                for item in sc.search(text, limit=self.max_results):
+                    if isinstance(item, Release):
+                        credits = item.work.credits
+                        name = credits[0].entity.name if credits else ""
+                        # one point less for the second text: on a tie the full title wins
+                        item.match_confidence = max(
+                            0.0, *(_confidence(q, item.work.title, name) - i / 100
+                                   for i, q in enumerate(queries)))
+                        found.setdefault(item.uri, item)
+                    elif isinstance(item, Entity):
+                        # artist/user identity hits are not playable
+                        continue
+                if text == queries[-1] and any(
+                        r.match_confidence >= MIN_CONFIDENCE for r in found.values()):
+                    break
         except Exception:
-            LOG.exception(f"SoundCloud search failed for query: {query!r}")
+            LOG.exception(f"SoundCloud search failed for {full!r}")
             return []
-        return results
+        return list(found.values())
