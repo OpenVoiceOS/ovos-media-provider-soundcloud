@@ -39,7 +39,8 @@ python3 docs/check_examples.py
 - A client error gives an empty list.
 - The name of the service leaves the search text in each language of the test list.
 - A title that holds the name of the service still matches.
-- The provider searches one time when a result of the first text reaches the score limit.
+- When a request has one search text (`queen on soundcloud`), the provider searches one time if a
+  result reaches the score limit.
 
 ## Rules for changes
 

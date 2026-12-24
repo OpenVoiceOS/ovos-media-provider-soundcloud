@@ -32,18 +32,23 @@ and for a request with no media type.
 | `work.title` | The title on SoundCloud |
 | `work.credits` | The name of the account that owns the track |
 | `work.runtime` | The duration in seconds |
-| `image` | The address of the artwork |
+| `image` | The address of the artwork, or of the picture of the account when the track has no artwork |
 | `match_confidence` | The score, from 0.0 to 1.0 |
 
 The client searches in three steps: tracks of accounts that match the text, tracks of sets that match,
 and then a direct track search. Each address appears one time in the list.
 
+The client asks the SoundCloud API first. When the API fails or gives no result, the client tries
+other ways to read SoundCloud. Such a result can have no account name, duration or image.
+
 ## Score
 
-The provider compares each result with the search texts that have the name of the service removed.
-It does not compare with the second search of the request as written.
+The provider compares each result with the search texts that [Requests and languages](search.md) describes.
+When the title can contain the name of the service, one of these texts is the full title.
+The last search, of the request as written, adds no text to the comparison.
 
-- A title alone, or an account name alone, gets at most 0.9. Many songs have the name of something else.
+- The comparison with the title alone, or with the account name alone, gives at most 0.9.
+  Many songs have the name of something else.
 - A text that matches the title and the account name together can get 1.0.
   In this comparison, the order of the words has no effect.
 - When there are two search texts, a match with the second one loses 0.01. On a tie, the full title wins.
