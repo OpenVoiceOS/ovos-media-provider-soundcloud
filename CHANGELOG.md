@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a7](https://github.com/OpenVoiceOS/ovos-media-provider-soundcloud/tree/0.0.1a7) (2026-12-24)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-soundcloud/compare/0.0.1a6...0.0.1a7)
+
+**Merged pull requests:**
+
+- fix: search SoundCloud without its name and score the results [\#8](https://github.com/OpenVoiceOS/ovos-media-provider-soundcloud/pull/8) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.1a6](https://github.com/OpenVoiceOS/ovos-media-provider-soundcloud/tree/0.0.1a6) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-soundcloud/compare/0.0.1a5...0.0.1a6)
