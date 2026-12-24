@@ -23,7 +23,7 @@ classifiers = [
 dependencies = [
     "mediavocab>=1.1.0",
     "ovos-plugin-manager>=2.8.0a1",
-    "ovos-spec-tools>=0.4.0a1",
+    "ovos-spec-tools>=1.10.7a1",
     "ovos-utils>=0.2.1",
     "nuvem_de_som>=0.3.0a0",
 ]
