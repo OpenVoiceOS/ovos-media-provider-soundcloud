@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a9](https://github.com/OpenVoiceOS/ovos-media-provider-soundcloud/tree/0.0.1a9) (2026-12-25)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-soundcloud/compare/0.0.1a8...0.0.1a9)
+
+**Merged pull requests:**
+
+- docs: rewrite the README and add a docs folder [\#10](https://github.com/OpenVoiceOS/ovos-media-provider-soundcloud/pull/10) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.1a8](https://github.com/OpenVoiceOS/ovos-media-provider-soundcloud/tree/0.0.1a8) (2026-12-24)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-soundcloud/compare/0.0.1a7...0.0.1a8)
